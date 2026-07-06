@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Event Cloud - Multi-College Event Control Center</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome for futuristic HUD icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase Compatibility SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-default">
+    <!-- Holographic background image and overlays -->
+    <div class="hud-bg-container">
+        <div class="hud-bg-image"></div>
+        <div class="hud-grid-overlay"></div>
+        <div class="hud-glow-radial"></div>
+    </div>
+
+    <!-- Main Navigation Bar -->
+    <header class="navbar" id="site-header">
+        <div class="nav-container">
+            <a href="#" class="nav-logo" id="nav-logo-btn">
+                <div class="logo-icon-wrapper">
+                    <i class="fa-solid fa-cloud-bolt logo-icon"></i>
+                    <div class="logo-pulse"></div>
+                </div>
+                <span class="logo-text">COLLEGE <span class="accent-text">EVENT CLOUD</span></span>
+            </a>
+            
+            <nav class="nav-links">
+                <button class="nav-item active" id="nav-home" data-target="view-home">
+                    <i class="fa-solid fa-house"></i> Control Room
+                </button>
+                <button class="nav-item" id="nav-explorer" data-target="view-explorer">
+                    <i class="fa-solid fa-globe"></i> Event Explorer
+                </button>
+                <button class="nav-item" id="nav-admin" data-target="view-admin">
+                    <i class="fa-solid fa-screwdriver-wrench"></i> Admin Console
+                </button>
+            </nav>
+
+            <div class="nav-status">
+                <div class="status-indicator" id="db-status-container">
+                    <span class="status-dot pulsing" id="db-status-dot"></span>
+                    <span class="status-label" id="db-status-label">Simulating Database</span>
+                </div>
+                <div class="status-indicator">
+                    <span class="status-dot pulsing" id="session-role-dot"></span>
+                    <span class="status-label" id="session-role">Guest Mode</span>
+                </div>
+                <button class="btn btn-sm btn-outline-gold" id="btn-quick-login">
+                    <i class="fa-solid fa-user-shield"></i> Admin Access
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Views -->
+    <main class="main-content-wrapper">
+        
+        <!-- 1. LANDING/HOME VIEW -->
+        <section class="content-view active" id="view-home">
+            <div class="hero-section">
+                <div class="hero-text-content">
+                    <div class="hud-tag">
+                        <span class="hud-tag-dot"></span>
+                        <span class="hud-tag-text">SYSTEM CLOUD-INIT: STANDBY</span>
+                    </div>
+                    <h1 class="hero-title">
+                        UNIFYING CAMPUS<br>
+                        <span class="gradient-text">EXPERIENCES</span>
+                    </h1>
+                    <p class="hero-subtitle">
+                        A futuristic, cloud-integrated dashboard managing multi-college campus events. Securely administrated, dynamically scaled, and approved via master validation nodes.
+                    </p>
+                    <div class="hero-actions">
+                        <button class="btn btn-primary" id="hero-btn-explore">
+                            <span class="btn-glow-effect"></span>
+                            <i class="fa-solid fa-radar-pulse"></i> Launch Event Explorer
+                        </button>
+                        <button class="btn btn-outline" id="hero-btn-admin">
+                            <i class="fa-solid fa-fingerprint"></i> Enter Admin Console
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Floating Holographic Control Widgets -->
+                <div class="hero-widgets-grid">
+                    <div class="hud-widget glass-card" id="widget-active-feed">
+                        <div class="widget-header">
+                            <span class="widget-title"><i class="fa-solid fa-wave-square text-cyan"></i> LIVE EVENT STREAM</span>
+                            <span class="widget-indicator">AUTO-REFRESHING</span>
+                        </div>
+                        <div class="widget-content scrollbar-custom" id="live-stream-items">
+                            <!-- Stream items will be auto-generated in app.js -->
+                        </div>
+                    </div>
+
+                    <div class="hud-widget glass-card" id="widget-quick-stats">
+                        <div class="widget-header">
+                            <span class="widget-title"><i class="fa-solid fa-chart-line text-gold"></i> NETWORK STABILITY</span>
+                            <span class="widget-indicator">99.98% UPTIME</span>
+                        </div>
+                        <div class="widget-content">
+                            <div class="network-gauge-container">
+                                <svg class="gauge-svg" viewBox="0 0 100 50">
+                                    <path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="#222" stroke-width="8"></path>
+                                    <path class="gauge-arc" d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="url(#goldGradient)" stroke-width="8" stroke-dasharray="126" stroke-dashoffset="30"></path>
+                                    <defs>
+                                        <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#ff2a5f" />
+                                            <stop offset="50%" stop-color="#ffd700" />
+                                            <stop offset="100%" stop-color="#00f0ff" />
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                                <div class="gauge-value">2,854 kbps</div>
+                                <div class="gauge-label">Sync Latency: 12ms</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="stats-ribbon glass-card">
+                <div class="stat-item">
+                    <div class="stat-value" id="stat-colleges-count">0</div>
+                    <div class="stat-label">PARTICIPATING COLLEGES</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <div class="stat-value" id="stat-events-count">0</div>
+                    <div class="stat-label">ACTIVE EVENT BULLETINS</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <div class="stat-value" id="stat-registrations-count">0</div>
+                    <div class="stat-label">SECURED STUDENT BOOKINGS</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item text-highlight-cyan">
+                    <div class="stat-value" id="stat-active-admins">0 / 0</div>
+                    <div class="stat-label">APPROVED DIRECTORIES</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. EVENT EXPLORER VIEW -->
+        <section class="content-view" id="view-explorer">
+            <div class="section-header">
+                <div class="header-details">
+                    <h2 class="section-title"><i class="fa-solid fa-globe text-cyan"></i> GLOBAL EVENT EXPLORER</h2>
+                    <p class="section-desc">Search, filter, and secure registrations for activities across approved campuses.</p>
+                </div>
+                <div class="search-filter-hud glass-card">
+                    <div class="search-input-wrapper">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="search-events-input" placeholder="Search event title, venue, or keywords...">
+                    </div>
+                    <div class="filter-controls">
+                        <select id="filter-college" class="hud-select">
+                            <option value="all">All Colleges</option>
+                            <!-- Colleges dynamically populated -->
+                        </select>
+                        <select id="filter-category" class="hud-select">
+                            <option value="all">All Categories</option>
+                            <option value="Technical">Technical</option>
+                            <option value="Cultural">Cultural</option>
+                            <option value="Sports">Sports</option>
+                            <option value="Workshop">Workshop</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Events Grid -->
+            <div class="events-grid" id="explorer-events-grid">
+                <!-- Dynamic cards populated by app.js -->
+            </div>
+        </section>
+
+        <!-- 3. ADMIN CONSOLE VIEW (WITH AUTH FLOW) -->
+        <section class="content-view" id="view-admin">
+            
+            <!-- A. PORTAL AUTHENTICATION FORMS -->
+            <div class="auth-layout-wrapper" id="admin-auth-container">
+                
+                <!-- LOGIN FORM -->
+                <div class="glass-card auth-card animate-glow-crimson" id="admin-login-card">
+                    <div class="modal-header text-center">
+                        <h2 class="auth-title"><i class="fa-solid fa-fingerprint text-crimson"></i> CLOUD ADMIN GATEWAY</h2>
+                        <p class="modal-subtitle">Provide unique authentication keys to unlock event controls.</p>
+                    </div>
+                    <form id="login-form" class="hud-form">
+                        <div class="form-group">
+                            <label for="login-college-key">COLLEGE IDENTIFIER / KEY</label>
+                            <input type="text" id="login-college-key" placeholder="e.g. mit, stanford, or 'super' for master" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="login-username">ADMIN USERNAME</label>
+                            <input type="text" id="login-username" placeholder="Enter username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password">AUTHENTICATION PASSWORD</label>
+                            <input type="password" id="login-password" placeholder="Enter password" required>
+                        </div>
+                        <div class="form-error-msg hidden" id="login-error-msg">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Authentication failed. Check credentials.
+                        </div>
+                        <button type="submit" class="btn btn-primary full-width margin-top-md">
+                            <span class="btn-glow-effect"></span>
+                            <i class="fa-solid fa-lock-open"></i> Unlock Dashboard
+                        </button>
+                        <div class="auth-toggle-link text-center margin-top-md">
+                            <span>New campus?</span> <button type="button" class="link-btn" id="toggle-to-register">Register College Admin</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- REGISTER FORM -->
+                <div class="glass-card auth-card animate-glow-cyan hidden" id="college-register-card">
+                    <div class="modal-header text-center">
+                        <h2 class="auth-title"><i class="fa-solid fa-square-plus text-cyan"></i> ENROLL NEW COLLEGE</h2>
+                        <p class="modal-subtitle">Register your college. All registrations require Super Admin approval.</p>
+                    </div>
+                    <form id="register-form" class="hud-form">
+                        <div class="form-group">
+                            <label for="reg-college-name">FULL COLLEGE NAME</label>
+                            <input type="text" id="reg-college-name" placeholder="e.g. Imperial College London" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-college-key">UNIQUE COLLEGE KEY (LOWERCASE)</label>
+                            <input type="text" id="reg-college-key" placeholder="e.g. imperial, oxford, ucla" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-username">CHOOSE ADMIN USERNAME</label>
+                            <input type="text" id="reg-username" placeholder="Username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-password">CHOOSE ADMIN PASSWORD</label>
+                            <input type="password" id="reg-password" placeholder="Password" required>
+                        </div>
+                        <div class="form-success-msg hidden" id="register-success-msg">
+                            <i class="fa-solid fa-circle-check"></i> Registration submitted! Awaiting Super Admin activation.
+                        </div>
+                        <div class="form-error-msg hidden" id="register-error-msg">
+                            <i class="fa-solid fa-triangle-exclamation"></i> College key already exists. Use another key.
+                        </div>
+                        <button type="submit" class="btn btn-primary full-width margin-top-md" style="background: linear-gradient(135deg, var(--neon-blue) 0%, #0099ff 100%); border-color: var(--neon-blue); box-shadow: 0 4px 15px var(--neon-blue-glow);">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Apply for Directory
+                        </button>
+                        <div class="auth-toggle-link text-center margin-top-md">
+                            <span>Already registered?</span> <button type="button" class="link-btn" id="toggle-to-login">Log In to Console</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- B. DASHBOARDS WORKSPACE WRAPPER (SHOWN POST-LOGIN) -->
+            <div class="admin-layout-container hidden" id="admin-dashboard-container">
+                
+                <!-- Sidebar Control Panel -->
+                <aside class="admin-sidebar glass-card">
+                    <div class="admin-profile-section">
+                        <div class="avatar-glow" id="admin-avatar-wrapper">
+                            <i class="fa-solid fa-user-astronaut avatar-icon" id="admin-avatar-icon"></i>
+                        </div>
+                        <h3 class="admin-name" id="admin-user-title">College Admin</h3>
+                        <span class="admin-role-badge" id="admin-role-badge">CLOUD CONTROLLER</span>
+                        
+                        <div class="sidebar-status-box margin-top-md" id="college-approval-badge-box">
+                            <span class="status-pill status-pill-success" id="college-approval-badge">APPROVED</span>
+                        </div>
+                    </div>
+
+                    <!-- Stats Panel (Dynamic based on who is logged in) -->
+                    <div class="admin-quick-stats" id="sidebar-stats-panel">
+                        <div class="admin-stat-card">
+                            <span class="admin-stat-label">COLLEGE EVENTS</span>
+                            <span class="admin-stat-number text-gold" id="admin-stat-events">0</span>
+                        </div>
+                        <div class="admin-stat-card">
+                            <span class="admin-stat-label">TOTAL BOOKINGS</span>
+                            <span class="admin-stat-number text-cyan" id="admin-stat-bookings">0</span>
+                        </div>
+                        <div class="admin-stat-card">
+                            <span class="admin-stat-label">REVENUE VALUE</span>
+                            <span class="admin-stat-number text-crimson" id="admin-stat-revenue">$0</span>
+                        </div>
+                    </div>
+
+                    <!-- Logout Controls -->
+                    <button class="btn btn-sm btn-danger full-width margin-top-lg" id="btn-admin-logout">
+                        <i class="fa-solid fa-power-off"></i> Terminate Session
+                    </button>
+                </aside>
+
+                <!-- Workspace Area -->
+                <div class="admin-workspace">
+                    
+                    <!-- WORKSPACE TYPE 1: COLLEGE EVENT MANAGEMENT -->
+                    <div id="college-admin-workspace">
+                        <div class="workspace-header glass-card">
+                            <div class="workspace-header-details">
+                                <h2 class="workspace-title" id="workspace-college-name">Event Management Console</h2>
+                                <p class="workspace-subtitle">Manage, create, and audit your campus events dynamically. Changes synchronize immediately across the Event Explorer.</p>
+                            </div>
+                            <button class="btn btn-primary" id="btn-create-event">
+                                <i class="fa-solid fa-plus"></i> Register New Event
+                            </button>
+                        </div>
+
+                        <!-- Admin Events List -->
+                        <div class="glass-card table-card scrollbar-custom">
+                            <div class="table-header-row">
+                                <span class="tbl-col col-title">Event Title</span>
+                                <span class="tbl-col col-category">Category</span>
+                                <span class="tbl-col col-date">Date & Time</span>
+                                <span class="tbl-col col-registrations">Bookings</span>
+                                <span class="tbl-col col-actions">Actions</span>
+                            </div>
+                            <div class="table-body" id="admin-events-list">
+                                <!-- Dynamic rows loaded from app.js -->
+                            </div>
+                        </div>
+
+                        <!-- Registration Log -->
+                        <div class="glass-card table-card scrollbar-custom margin-top-lg">
+                            <div class="workspace-header-details padding-md">
+                                <h3 class="subsection-title"><i class="fa-solid fa-users text-cyan"></i> Active Student Registrations Log</h3>
+                                <p class="section-desc">Live bookings synchronized on the cloud database.</p>
+                            </div>
+                            <div class="table-header-row">
+                                <span class="tbl-col col-user">Student Name</span>
+                                <span class="tbl-col col-email">Email</span>
+                                <span class="tbl-col col-event">Registered Event</span>
+                                <span class="tbl-col col-ticket">Ticket ID</span>
+                                <span class="tbl-col col-status">Status</span>
+                            </div>
+                            <div class="table-body" id="admin-bookings-list">
+                                <!-- Dynamic rows loaded from app.js -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- WORKSPACE TYPE 2: SUPER ADMIN MASTER DIRECTORY CONTROL -->
+                    <div id="super-admin-workspace" class="hidden">
+                        <div class="workspace-header glass-card" style="border-color: var(--exosuit-gold); box-shadow: 0 0 20px rgba(255, 215, 0, 0.1);">
+                            <div class="workspace-header-details">
+                                <h2 class="workspace-title text-gold"><i class="fa-solid fa-users-gear"></i> Master Directory Governance</h2>
+                                <p class="workspace-subtitle">Review new college registrants, authorize security clearance, and manage active directories on the network.</p>
+                            </div>
+                        </div>
+
+                        <!-- Colleges Management List -->
+                        <div class="glass-card table-card scrollbar-custom">
+                            <div class="workspace-header-details padding-md">
+                                <h3 class="subsection-title"><i class="fa-solid fa-landmark text-gold"></i> Dynamic College Directory</h3>
+                                <p class="section-desc">Verify colleges and manage registration approval states.</p>
+                            </div>
+                            <div class="table-header-row" style="background: rgba(255, 215, 0, 0.04); border-bottom-color: rgba(255, 215, 0, 0.25);">
+                                <span class="tbl-col" style="flex: 2.2;">College Name</span>
+                                <span class="tbl-col" style="flex: 1.2;">Key / Id</span>
+                                <span class="tbl-col" style="flex: 1.6;">Admin Account</span>
+                                <span class="tbl-col" style="flex: 1.5;">Security Status</span>
+                                <span class="tbl-col" style="flex: 1.7;">Directory Action</span>
+                            </div>
+                            <div class="table-body" id="super-colleges-list">
+                                <!-- Dynamic college rows loaded from app.js -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL 1: Create / Edit Event Modal -->
+    <div class="modal-overlay" id="event-modal">
+        <div class="modal-content glass-card large-modal animate-glow-crimson">
+            <button class="modal-close" id="event-modal-close"><i class="fa-solid fa-xmark"></i></button>
+            <div class="modal-header">
+                <h3 class="modal-title" id="event-modal-title"><i class="fa-solid fa-square-plus text-crimson"></i> REGISTER NEW EVENT</h3>
+                <p class="modal-subtitle">Ensure all technical indices are updated. This dashboard directly controls public bookings.</p>
+            </div>
+            <form id="event-form" class="hud-form">
+                <input type="hidden" id="form-event-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="form-title">EVENT TITLE</label>
+                        <input type="text" id="form-title" placeholder="e.g. AstroPhysics Hackathon" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="form-category">CATEGORY</label>
+                        <select id="form-category" class="hud-select" required>
+                            <option value="Technical">Technical</option>
+                            <option value="Cultural">Cultural</option>
+                            <option value="Sports">Sports</option>
+                            <option value="Workshop">Workshop</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="form-date">DATE & TIME</label>
+                        <input type="datetime-local" id="form-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="form-venue">VENUE</label>
+                        <input type="text" id="form-venue" placeholder="e.g. Kresge Auditorium, Room 302" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="form-capacity">REGISTRATION CAPACITY</label>
+                        <input type="number" id="form-capacity" min="10" max="1000" placeholder="e.g. 150" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="form-ticket-price">TICKET PRICE ($)</label>
+                        <input type="number" id="form-ticket-price" min="0" max="500" placeholder="e.g. 0 for Free" value="0" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="form-description">EVENT ANALYSIS / DESCRIPTION</label>
+                    <textarea id="form-description" rows="4" placeholder="Input details, schedules, prerequisites, and campus safety measures..." required></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline" id="btn-event-cancel">Cancel Operations</button>
+                    <button type="submit" class="btn btn-primary" id="btn-event-submit">
+                        <span class="btn-glow-effect"></span>
+                        <i class="fa-solid fa-circle-check"></i> Initialize Broadcast
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Ticket / Booking Modal -->
+    <div class="modal-overlay" id="ticket-modal">
+        <div class="modal-content glass-card ticket-modal animate-glow-cyan">
+            <button class="modal-close" id="ticket-modal-close"><i class="fa-solid fa-xmark"></i></button>
+            
+            <!-- Step 1: Input Registration -->
+            <div id="ticket-form-step">
+                <div class="modal-header">
+                    <h3 class="modal-title"><i class="fa-solid fa-id-card text-cyan"></i> SECURE EVENT ACCESS</h3>
+                    <p class="modal-subtitle" id="reg-event-title-sub">Event Registration Node</p>
+                </div>
+                <form id="ticket-registration-form" class="hud-form">
+                    <input type="hidden" id="reg-event-id">
+                    <div class="form-group">
+                        <label for="reg-student-name">FULL NAME</label>
+                        <input type="text" id="reg-student-name" placeholder="e.g. John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-student-email">CAMPUS EMAIL ADDRESS</label>
+                        <input type="email" id="reg-student-email" placeholder="e.g. student@college.edu" required>
+                    </div>
+                    <div class="registration-agreement">
+                        <input type="checkbox" id="reg-terms" required>
+                        <label for="reg-terms">I agree to abide by the campus safety measures and event code of conduct.</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary full-width" id="btn-reg-submit">
+                        <span class="btn-glow-effect"></span>
+                        <i class="fa-solid fa-lock-open"></i> Request Virtual Ticket
+                    </button>
+                </form>
+            </div>
+
+            <!-- Step 2: Display Generated Holographic Ticket -->
+            <div id="ticket-result-step" class="hidden">
+                <div class="modal-header">
+                    <h3 class="modal-title text-gold"><i class="fa-solid fa-ticket"></i> REGISTRATION COMPLETED</h3>
+                    <p class="modal-subtitle">Virtual boarding pass issued. Synchronized with Cloud Database.</p>
+                </div>
+                <div class="holographic-ticket">
+                    <div class="ticket-header">
+                        <div class="ticket-brand">
+                            <i class="fa-solid fa-cloud-bolt"></i> COLLEGE EVENT CLOUD
+                        </div>
+                        <div class="ticket-college-seal" id="ticket-college-seal">MIT</div>
+                    </div>
+                    
+                    <div class="ticket-body">
+                        <h4 class="ticket-event-title" id="t-event-title">Artificial Intelligence Symposium</h4>
+                        
+                        <div class="ticket-details-grid">
+                            <div class="t-detail">
+                                <span class="t-lbl">NAME</span>
+                                <span class="t-val" id="t-student-name">Alice Smith</span>
+                            </div>
+                            <div class="t-detail">
+                                <span class="t-lbl">DATE</span>
+                                <span class="t-val" id="t-event-date">Oct 12, 2026 - 10:00 AM</span>
+                            </div>
+                            <div class="t-detail">
+                                <span class="t-lbl">TICKET ID</span>
+                                <span class="t-val text-cyan" id="t-id">CEC-MIT-90823</span>
+                            </div>
+                            <div class="t-detail">
+                                <span class="t-lbl">VENUE</span>
+                                <span class="t-val" id="t-event-venue">MIT Building 10-250</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ticket-footer">
+                        <div class="ticket-barcode-section">
+                            <div class="mock-qr-code">
+                                <div class="qr-glow-layer"></div>
+                                <i class="fa-solid fa-qrcode qr-icon"></i>
+                            </div>
+                            <span class="barcode-num" id="t-serial">00110001 01000011 01000101</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-outline full-width" id="btn-print-ticket">
+                    <i class="fa-solid fa-print"></i> Download Digital Ticket PASS
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <footer class="footer-bar glass-card">
+        <div class="footer-container">
+            <span class="footer-copy">&copy; 2026 College Event Cloud. All Rights Reserved.</span>
+            <span class="footer-status"><i class="fa-solid fa-server text-cyan"></i> CLOUD STATUS: ONLINE | DATABASE SYNC: SECURE</span>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
