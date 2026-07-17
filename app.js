@@ -4,12 +4,12 @@
 // Paste your Firebase Web Config credentials here. 
 // If left as default, the app automatically runs in Simulated Cloud Mode (using LocalStorage).
 const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "YOUR_AUTH_DOMAIN",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_STORAGE_BUCKET",
-    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-    appId: "YOUR_APP_ID"
+    apiKey: "AIzaSyAEW6ZzpaUxHh64JyX-O7ZisD-DlJn4qow",
+    authDomain: "event-management-system-b1555.firebaseapp.com",
+    projectId: "event-management-system-b1555",
+    storageBucket: "event-management-system-b1555.firebasestorage.app",
+    messagingSenderId: "406498013009",
+    appId: "1:406498013009:web:3877086208d62897f1ed70"
 };
 
 let db = null;
@@ -324,7 +324,7 @@ async function initSystem() {
     setupNavigation();
     setupAuthListeners();
     setupEventHandlers();
-    
+
     // Renders
     renderGlobalStats();
     renderLiveFeed();
@@ -364,7 +364,7 @@ function setupNavigation() {
 
 async function switchView(viewId) {
     state.activeView = viewId;
-    
+
     document.querySelectorAll(".nav-item").forEach(item => {
         if (item.getAttribute("data-target") === viewId) {
             item.classList.add("active");
@@ -397,12 +397,12 @@ function renderGlobalStats() {
         const parentCol = state.colleges.find(c => c.key === e.collegeKey);
         return parentCol && parentCol.approved;
     }).length;
-    
+
     // Sum registrations
     const approvedCollegeKeys = state.colleges.filter(c => c.approved).map(c => c.key);
     const approvedEvents = state.events.filter(e => approvedCollegeKeys.includes(e.collegeKey));
-    const totalRegistrations = state.registrations.filter(r => approvedEvents.map(e => e.id).includes(r.eventId)).length + 
-                               approvedEvents.reduce((sum, e) => sum + (e.registeredCount || 0), 0);
+    const totalRegistrations = state.registrations.filter(r => approvedEvents.map(e => e.id).includes(r.eventId)).length +
+        approvedEvents.reduce((sum, e) => sum + (e.registeredCount || 0), 0);
 
     const approvedColleges = state.colleges.filter(c => c.approved).length;
 
@@ -464,12 +464,12 @@ function renderEventExplorer() {
     const searchVal = document.getElementById("search-events-input").value.toLowerCase();
     const collegeFilter = document.getElementById("filter-college").value;
     const categoryFilter = document.getElementById("filter-category").value;
-    
+
     // Dynamically render college option select box
     const select = document.getElementById("filter-college");
     const currentFilterVal = select.value;
     select.innerHTML = '<option value="all">All Colleges</option>';
-    
+
     // Only approved colleges appear in filters
     const approvedColleges = state.colleges.filter(c => c.approved);
     approvedColleges.forEach(col => {
@@ -485,14 +485,14 @@ function renderEventExplorer() {
 
     // Show events hosted ONLY by approved colleges
     const approvedCollegeKeys = approvedColleges.map(c => c.key);
-    
+
     const filtered = state.events.filter(evt => {
         const isApproved = approvedCollegeKeys.includes(evt.collegeKey);
         if (!isApproved) return false;
 
-        const matchesSearch = evt.title.toLowerCase().includes(searchVal) || 
-                              evt.description.toLowerCase().includes(searchVal) ||
-                              evt.venue.toLowerCase().includes(searchVal);
+        const matchesSearch = evt.title.toLowerCase().includes(searchVal) ||
+            evt.description.toLowerCase().includes(searchVal) ||
+            evt.venue.toLowerCase().includes(searchVal);
         const matchesCollege = (collegeFilter === "all" || evt.collegeKey === collegeFilter);
         const matchesCategory = (categoryFilter === "all" || evt.category === categoryFilter);
         return matchesSearch && matchesCollege && matchesCategory;
@@ -689,7 +689,7 @@ function renderAdminLayout() {
         dashBox.classList.add("hidden");
         document.getElementById("admin-login-card").classList.remove("hidden");
         document.getElementById("college-register-card").classList.add("hidden");
-        
+
         sessionDot.className = "status-dot pulsing";
         sessionLbl.textContent = "Guest Mode";
         return;
@@ -711,7 +711,7 @@ function renderAdminLayout() {
         roleBadge.className = "admin-role-badge super-role";
         roleBadge.textContent = "MASTER GOVERNOR";
         document.getElementById("college-approval-badge-box").classList.add("hidden");
-        
+
         // Hide sidebar stats (Super Admin stats are displayed in the workspace header)
         statsPanel.classList.add("hidden");
 
@@ -727,13 +727,13 @@ function renderAdminLayout() {
         // Render College Admin Console
         const collKey = state.session.key;
         const college = state.colleges.find(c => c.key === collKey);
-        
+
         avatar.className = "avatar-glow";
         document.getElementById("admin-avatar-icon").className = `fa-solid ${college.icon || 'fa-landmark'} avatar-icon`;
         document.getElementById("admin-user-title").textContent = college.name;
         roleBadge.className = "admin-role-badge";
         roleBadge.textContent = "CAMPUS CONTROLLER";
-        
+
         const approvalBadge = document.getElementById("college-approval-badge");
         document.getElementById("college-approval-badge-box").classList.remove("hidden");
         approvalBadge.className = "status-pill status-pill-success";
@@ -758,7 +758,7 @@ function renderCollegeWorkspace(collKey) {
     document.getElementById("workspace-college-name").textContent = `${college.name} Event Control Console`;
 
     const collegeEvents = state.events.filter(e => e.collegeKey === collKey);
-    
+
     // Recalculate stats
     const totalEvents = collegeEvents.length;
     const totalBookings = collegeEvents.reduce((sum, e) => sum + (e.registeredCount || 0), 0);
@@ -820,7 +820,7 @@ function renderCollegeWorkspace(collKey) {
         collRegistrations.forEach(reg => {
             const associatedEvt = state.events.find(e => e.id === reg.eventId);
             const evtTitle = associatedEvt ? associatedEvt.title : "Unknown Event";
-            
+
             const regRowHtml = `
                 <div class="table-body-row">
                     <span class="tbl-col col-user">${reg.studentName}</span>
@@ -853,10 +853,10 @@ function renderSuperWorkspace() {
     }
 
     state.colleges.forEach(col => {
-        const statusHtml = col.approved 
-            ? `<span class="status-pill status-pill-success">APPROVED</span>` 
+        const statusHtml = col.approved
+            ? `<span class="status-pill status-pill-success">APPROVED</span>`
             : `<span class="status-pill status-pill-warning">PENDING APPROVAL</span>`;
-            
+
         const actionBtn = col.approved
             ? `<button class="btn btn-sm btn-danger-hud" style="padding: 0.25rem 0.75rem;" onclick="suspendCollegeStatus('${col.key}')">Suspend Access</button>`
             : `<button class="btn btn-sm btn-success-hud" style="padding: 0.25rem 0.75rem;" onclick="approveCollegeStatus('${col.key}')">Approve Access</button>`;
@@ -875,7 +875,7 @@ function renderSuperWorkspace() {
 }
 
 // --- SUPER ADMIN LOGIC INTERACTIONS ---
-window.approveCollegeStatus = async function(collegeKey) {
+window.approveCollegeStatus = async function (collegeKey) {
     const college = state.colleges.find(c => c.key === collegeKey);
     if (!college) return;
 
@@ -886,7 +886,7 @@ window.approveCollegeStatus = async function(collegeKey) {
     renderGlobalStats();
 };
 
-window.suspendCollegeStatus = async function(collegeKey) {
+window.suspendCollegeStatus = async function (collegeKey) {
     const college = state.colleges.find(c => c.key === collegeKey);
     if (!college) return;
 
@@ -927,7 +927,7 @@ function openEditEventModal(eventId) {
 
     const modal = document.getElementById("event-modal");
     document.getElementById("event-modal-title").innerHTML = `<i class="fa-solid fa-pen-to-square text-crimson"></i> EDIT EVENT NODES`;
-    
+
     document.getElementById("form-event-id").value = evt.id;
     document.getElementById("form-title").value = evt.title;
     document.getElementById("form-category").value = evt.category;
@@ -946,7 +946,7 @@ function closeEventModal() {
 
 async function handleEventFormSubmit(e) {
     e.preventDefault();
-    
+
     const eventId = document.getElementById("form-event-id").value;
     const title = document.getElementById("form-title").value;
     const category = document.getElementById("form-category").value;
@@ -994,7 +994,7 @@ async function handleEventFormSubmit(e) {
     closeEventModal();
 }
 
-window.deleteEvent = async function(eventId) {
+window.deleteEvent = async function (eventId) {
     if (confirm("System Alert: Are you sure you want to permanently delete this event node? This action wipes all bookings.")) {
         await dbService.deleteEvent(eventId);
         await syncDatabaseState();
@@ -1002,12 +1002,12 @@ window.deleteEvent = async function(eventId) {
     }
 };
 
-window.openEditEventModal = function(id) {
+window.openEditEventModal = function (id) {
     openEditEventModal(id);
 };
 
 // --- CUSTOM TICKETING CONTROL ---
-window.openBookingModal = function(eventId) {
+window.openBookingModal = function (eventId) {
     const evt = state.events.find(e => e.id === eventId);
     if (!evt) return;
 
@@ -1016,7 +1016,7 @@ window.openBookingModal = function(eventId) {
     document.getElementById("reg-event-id").value = evt.id;
     document.getElementById("reg-event-title-sub").textContent = `${evt.title.toUpperCase()} (Hosted by ${evt.collegeKey.toUpperCase()})`;
     document.getElementById("ticket-registration-form").reset();
-    
+
     document.getElementById("ticket-form-step").classList.remove("hidden");
     document.getElementById("ticket-result-step").classList.add("hidden");
     document.getElementById("ticket-modal").classList.add("active");
@@ -1029,7 +1029,7 @@ function closeTicketModal() {
 
 async function handleTicketRegistration(e) {
     e.preventDefault();
-    
+
     const eventId = document.getElementById("reg-event-id").value;
     const studentName = document.getElementById("reg-student-name").value;
     const studentEmail = document.getElementById("reg-student-email").value;
@@ -1043,7 +1043,7 @@ async function handleTicketRegistration(e) {
     }
 
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-    const ticketId = `CEC-${eventObj.collegeKey.substring(0,3).toUpperCase()}-${randomSuffix}`;
+    const ticketId = `CEC-${eventObj.collegeKey.substring(0, 3).toUpperCase()}-${randomSuffix}`;
 
     const newReg = {
         id: `reg-${Date.now()}`,
